@@ -8,7 +8,9 @@
 
 namespace Magefan\LoginAsCustomer\Controller\Adminhtml\Guest;
 
-class Convert extends \Magento\Backend\App\Action
+use Magento\Framework\App\Action\HttpGetActionInterface;
+
+class Convert extends \Magento\Backend\App\Action implements HttpGetActionInterface
 {
     /**
      * @var \Magento\Framework\View\Result\PageFactory
@@ -42,9 +44,16 @@ class Convert extends \Magento\Backend\App\Action
     public function execute()
     {
         if ($this->moduleManager->isEnabled('Magefan_GuestToCustomer')) {
-            $this->_redirect('mfguesttocustomer/order/convert', [
-                'order_id' => $this->getRequest()->getParam('order_id')
-            ]);
+            /* Guest To Customer converts orders by POST only, so open the order where its button is available */
+            $orderId = (int)$this->getRequest()->getParam('order_id');
+            $this->messageManager->addNoticeMessage(
+                __('Use the "Convert Guest to Customer" button on the order page to convert the guest.')
+            );
+            if ($orderId) {
+                $this->_redirect('sales/order/view', ['order_id' => $orderId]);
+            } else {
+                $this->_redirect('sales/order/index');
+            }
         } else {
             return  $resultPage = $this->resultPageFactory->create();
         }

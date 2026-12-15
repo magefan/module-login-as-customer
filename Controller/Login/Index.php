@@ -7,10 +7,12 @@
  */
 namespace Magefan\LoginAsCustomer\Controller\Login;
 
+use Magento\Framework\App\Action\HttpGetActionInterface;
+
 /**
  * LoginAsCustomer login action
  */
-class Index extends \Magento\Framework\App\Action\Action
+class Index extends \Magento\Framework\App\Action\Action implements HttpGetActionInterface
 {
     /**
      * @var \Magefan\LoginAsCustomer\Model\Login

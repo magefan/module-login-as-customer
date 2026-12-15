@@ -8,10 +8,13 @@
 
 namespace Magefan\LoginAsCustomer\Controller\Adminhtml\Login;
 
+use Magento\Framework\App\Action\HttpGetActionInterface;
+use Magento\Framework\App\Action\HttpPostActionInterface;
+
 /**
  * LoginAsCustomer log action
  */
-class Index extends \Magento\Backend\App\Action
+class Index extends \Magento\Backend\App\Action implements HttpGetActionInterface, HttpPostActionInterface
 {
     /**
      * @var \Magefan\LoginAsCustomer\Model\Login

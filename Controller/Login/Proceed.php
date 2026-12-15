@@ -7,10 +7,12 @@
  */
 namespace Magefan\LoginAsCustomer\Controller\Login;
 
+use Magento\Framework\App\Action\HttpGetActionInterface;
+
 /**
  * LoginAsCustomer proceed action
  */
-class Proceed extends \Magento\Framework\App\Action\Action
+class Proceed extends \Magento\Framework\App\Action\Action implements HttpGetActionInterface
 {
     /**
      * Login as customer action

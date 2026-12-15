@@ -8,10 +8,13 @@
 
 namespace Magefan\LoginAsCustomer\Controller\Adminhtml\Login;
 
+use Magento\Framework\App\Action\HttpGetActionInterface;
+use Magento\Framework\App\Action\HttpPostActionInterface;
+
 /**
  * LoginAsCustomer log grid action
  */
-class Grid extends \Magento\Backend\App\Action
+class Grid extends \Magento\Backend\App\Action implements HttpGetActionInterface, HttpPostActionInterface
 {
     /**
      * Login as customer log grid
