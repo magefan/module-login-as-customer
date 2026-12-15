@@ -8,7 +8,9 @@
 
 namespace Magefan\LoginAsCustomer\Controller\Adminhtml\Login;
 
-class Manual extends \Magento\Backend\App\Action
+use Magento\Framework\App\Action\HttpGetActionInterface;
+
+class Manual extends \Magento\Backend\App\Action implements HttpGetActionInterface
 {
     /**
      * @return \Magento\Framework\App\ResponseInterface|\Magento\Framework\Controller\ResultInterface|void

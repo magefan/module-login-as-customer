@@ -8,7 +8,18 @@
 
 namespace Magefan\LoginAsCustomer\Controller\Adminhtml\Login;
 
-class Login extends \Magento\Backend\App\Action
+use Magento\Framework\App\Action\HttpGetActionInterface;
+use Magento\Framework\App\Action\HttpPostActionInterface;
+use Magefan\Community\Model\Admin\RequestValidator;
+
+/**
+ * Log in as the customer on the storefront.
+ *
+ * GET is kept because the "Login As Customer" buttons and grid links open the storefront in a new window,
+ * POST is used by the store view selection form. GET requests are accepted only when made from the admin panel
+ * (RequestValidator), so the action cannot be triggered by an external link.
+ */
+class Login extends \Magento\Backend\App\Action implements HttpGetActionInterface, HttpPostActionInterface
 {
     /**
      * @var \Magefan\LoginAsCustomer\Model\Login
@@ -46,6 +57,11 @@ class Login extends \Magento\Backend\App\Action
     protected $emulation = null;
 
     /**
+     * @var RequestValidator
+     */
+    private $requestValidator;
+
+    /**
      * Login constructor.
      * @param \Magento\Backend\App\Action\Context $context
      * @param \Magefan\LoginAsCustomer\Model\Login|null $loginModel
@@ -54,6 +70,7 @@ class Login extends \Magento\Backend\App\Action
      * @param \Magento\Framework\Url|null $url
      * @param \Magefan\LoginAsCustomer\Model\Config|null $config
      * @param \Magento\Customer\Api\CustomerRepositoryInterface|null $customerRepository
+     * @param RequestValidator|null $requestValidator
      */
     public function __construct(
         \Magento\Backend\App\Action\Context $context,
@@ -63,7 +80,8 @@ class Login extends \Magento\Backend\App\Action
         ?\Magento\Framework\Url $url = null,
         ?\Magefan\LoginAsCustomer\Model\Config $config = null,
         ?\Magento\Customer\Api\CustomerRepositoryInterface $customerRepository = null,
-        ?\Magento\Store\Model\App\Emulation $emulation = null
+        ?\Magento\Store\Model\App\Emulation $emulation = null,
+        ?RequestValidator $requestValidator = null
     ) {
         parent::__construct($context);
         $this->loginModel = $loginModel ?: $this->_objectManager->get(\Magefan\LoginAsCustomer\Model\Login::class);
@@ -73,6 +91,8 @@ class Login extends \Magento\Backend\App\Action
         $this->config = $config ?: $this->_objectManager->get(\Magefan\LoginAsCustomer\Model\Config::class);
         $this->customerRepository = $customerRepository ?: $this->_objectManager->get(\Magento\Customer\Api\CustomerRepositoryInterface::class);
         $this->emulation = $emulation ?: $this->_objectManager->get(\Magento\Store\Model\App\Emulation::class);
+        $this->requestValidator = $requestValidator ?: \Magento\Framework\App\ObjectManager::getInstance()
+            ->get(RequestValidator::class);
     }
     /**
      * Login as customer action
@@ -81,6 +101,11 @@ class Login extends \Magento\Backend\App\Action
      */
     public function execute()
     {
+        if (!$this->requestValidator->isAllowed($this->getRequest())) {
+            $this->messageManager->addErrorMessage(__('Invalid request. Please refresh the page and try again.'));
+            return $this->resultRedirectFactory->create()->setPath('adminhtml/dashboard');
+        }
+
         $request = $this->getRequest();
         $customerId = (int) $request->getParam('customer_id');
         if (!$customerId) {
